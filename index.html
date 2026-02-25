@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ডোনেশন তালিকা — SUNNAH STUDIO</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --green:#1a7a4a; --green-light:#22a060; --green-pale:#e8f5ee;
+  --gold:#b8860a; --text:#1a2630; --muted:#6b7c88;
+  --border:#d0dde5; --bg:#eef3f7; --white:#ffffff;
+  --red:#c0392b; --red-pale:#fdf0ef; --blue:#2471a3;
+  --shadow:0 2px 14px rgba(0,0,0,0.09);
+}
+body { background:var(--bg); color:var(--text); font-family:'Hind Siliguri',sans-serif; min-height:100vh; }
+
+/* TOP BAR */
+.top-bar {
+  background:linear-gradient(135deg,#155e38,#1a7a4a);
+  color:white; padding:0 24px;
+  display:flex; align-items:center; justify-content:space-between;
+  height:62px; box-shadow:0 2px 10px rgba(0,0,0,0.25);
+}
+.top-bar h1 { font-size:1.2rem; font-weight:700; }
+.top-bar .badge-date { background:rgba(255,255,255,0.15); padding:4px 12px; border-radius:999px; font-size:0.8rem; }
+
+/* ORG + SUBJECT STRIP */
+.info-strip {
+  background:#0f4d2f;
+  padding:14px 24px;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:16px;
+}
+@media(max-width:600px){ .info-strip { grid-template-columns:1fr; } }
+
+.info-field { display:flex; flex-direction:column; gap:5px; }
+.info-field label {
+  color:rgba(255,255,255,0.6);
+  font-size:0.75rem;
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:0.5px;
+}
+.info-field input {
+  background:rgba(255,255,255,0.08);
+  border:none;
+  border-bottom:1.5px solid rgba(255,255,255,0.3);
+  color:white;
+  font-family:'Hind Siliguri',sans-serif;
+  font-size:0.98rem;
+  font-weight:600;
+  outline:none;
+  padding:5px 0;
+  transition:border-color 0.2s;
+}
+.info-field input::placeholder { color:rgba(255,255,255,0.35); }
+.info-field input:focus { border-color:rgba(255,255,255,0.7); }
+
+/* POWERED BADGE in strip */
+.powered-strip {
+  background:#0a3d24;
+  padding:6px 24px;
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  gap:6px;
+}
+.powered-strip span { color:rgba(255,255,255,0.45); font-size:0.72rem; letter-spacing:0.5px; }
+.powered-strip b { color:#e8c84a; font-size:0.78rem; letter-spacing:1px; }
+
+.container { max-width:1080px; margin:0 auto; padding:22px 16px 70px; }
+
+/* SUMMARY CARDS */
+.summary-row { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:20px; }
+@media(max-width:680px){ .summary-row { grid-template-columns:repeat(2,1fr); } }
+.scard { background:var(--white); border-radius:12px; padding:15px 18px; box-shadow:var(--shadow); border-top:3px solid var(--green); }
+.scard.gold { border-top-color:var(--gold); }
+.scard.blue { border-top-color:var(--blue); }
+.scard.red  { border-top-color:#e74c3c; }
+.scard-label { font-size:0.72rem; color:var(--muted); font-weight:700; text-transform:uppercase; letter-spacing:0.3px; margin-bottom:5px; }
+.scard-value { font-size:1.45rem; font-weight:700; color:var(--green); }
+.scard.gold .scard-value { color:var(--gold); }
+.scard.blue .scard-value { color:var(--blue); }
+.scard.red  .scard-value { color:#e74c3c; }
+
+/* PANELS */
+.panel { background:var(--white); border-radius:12px; box-shadow:var(--shadow); overflow:hidden; margin-bottom:20px; }
+.panel-head { background:var(--green-pale); border-bottom:1px solid #c3ddd0; padding:12px 20px; }
+.panel-head h2 { font-size:0.93rem; font-weight:700; color:var(--green); }
+.panel-body { padding:18px 20px; }
+
+/* FORM */
+.form-grid { display:grid; grid-template-columns:2fr 2fr 1.2fr 1.2fr; gap:12px; margin-bottom:14px; }
+@media(max-width:680px){ .form-grid { grid-template-columns:1fr 1fr; } }
+.field label { display:block; font-size:0.75rem; font-weight:700; color:var(--muted); margin-bottom:5px; text-transform:uppercase; letter-spacing:0.3px; }
+.field input {
+  width:100%; padding:9px 12px;
+  border:1.5px solid var(--border); border-radius:8px;
+  font-family:'Hind Siliguri',sans-serif; font-size:0.95rem; color:var(--text);
+  outline:none; transition:border-color 0.2s,box-shadow 0.2s;
+}
+.field input:focus { border-color:var(--green); box-shadow:0 0 0 3px rgba(26,122,74,0.1); }
+.form-foot { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+.err { font-size:0.82rem; color:var(--red); display:none; }
+
+/* BUTTONS */
+.btn {
+  display:inline-flex; align-items:center; gap:6px;
+  padding:9px 20px; border-radius:8px; border:1.5px solid transparent;
+  font-family:'Hind Siliguri',sans-serif; font-size:0.88rem; font-weight:700;
+  cursor:pointer; transition:all 0.15s;
+}
+.btn-green  { background:var(--green); color:white; }
+.btn-green:hover { background:var(--green-light); }
+.btn-outline{ background:white; color:var(--text); border-color:var(--border); }
+.btn-outline:hover { border-color:var(--green); color:var(--green); }
+.btn-red    { background:white; color:var(--red); border-color:var(--red); }
+.btn-red:hover { background:var(--red-pale); }
+.btn-blue   { background:var(--blue); color:white; }
+.btn-blue:hover { background:#1a5276; }
+.btn-gold   { background:var(--gold); color:white; }
+.btn-gold:hover { background:#9a6d06; }
+.btn-purple { background:#7d3c98; color:white; }
+.btn-purple:hover { background:#6c3483; }
+.btn-sm { padding:7px 13px; font-size:0.8rem; }
+
+/* TABLE */
+.tbl-head {
+  padding:12px 20px; border-bottom:1px solid var(--border);
+  display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;
+}
+.tbl-head h2 { font-size:0.93rem; font-weight:700; }
+.list-badge { background:var(--green-pale); color:var(--green); border-radius:999px; padding:2px 10px; font-size:0.75rem; font-weight:700; }
+.search-area { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+.search-area input {
+  padding:7px 12px; border:1.5px solid var(--border); border-radius:8px;
+  font-family:'Hind Siliguri',sans-serif; font-size:0.86rem;
+  outline:none; width:175px; transition:border-color 0.2s;
+}
+.search-area input:focus { border-color:var(--green); }
+.dl-row { display:flex; gap:6px; flex-wrap:wrap; }
+
+.tbl-wrap { overflow-x:auto; }
+table { width:100%; border-collapse:collapse; font-size:0.87rem; }
+thead { background:#f3f7fa; border-bottom:2px solid var(--border); }
+th {
+  padding:11px 13px; text-align:left;
+  font-size:0.7rem; font-weight:700; color:var(--muted);
+  letter-spacing:0.5px; text-transform:uppercase; cursor:pointer; user-select:none; white-space:nowrap;
+}
+th:hover { color:var(--green); }
+td { padding:12px 13px; border-bottom:1px solid #edf2f5; vertical-align:middle; }
+tr:hover td { background:#f7fbf9; }
+tr:last-child td { border-bottom:none; }
+.cs { color:var(--muted); font-size:0.82rem; font-weight:700; }
+.cn { font-weight:600; }
+.ca { color:var(--muted); font-size:0.84rem; }
+.cd { color:var(--muted); font-size:0.83rem; white-space:nowrap; }
+.cm { font-weight:700; color:var(--green); white-space:nowrap; }
+.acts { display:flex; gap:5px; }
+.ib { width:28px; height:28px; border-radius:6px; border:1.5px solid var(--border); background:white; cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:0.82rem; transition:all 0.12s; }
+.ib:hover.edit { border-color:var(--blue); color:var(--blue); background:#eaf3fb; }
+.ib:hover.del  { border-color:var(--red); color:var(--red); background:var(--red-pale); }
+.empty-row td { text-align:center; padding:52px; color:var(--muted); }
+tfoot { background:var(--green-pale); border-top:2px solid #c3ddd0; }
+tfoot td { font-weight:700; color:var(--green); padding:11px 13px; }
+
+/* MODAL */
+.modal-bg { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.45); z-index:200; align-items:center; justify-content:center; }
+.modal-bg.open { display:flex; }
+.modal { background:white; border-radius:14px; padding:26px; width:90%; max-width:480px; box-shadow:0 24px 64px rgba(0,0,0,0.2); animation:popIn 0.2s ease; }
+.modal h3 { font-size:1.05rem; font-weight:700; margin-bottom:18px; }
+.mgrid { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:18px; }
+.mfoot { display:flex; justify-content:flex-end; gap:8px; }
+
+/* LOADING */
+.load-bg { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.6); z-index:400; align-items:center; justify-content:center; flex-direction:column; gap:14px; color:white; font-size:1rem; font-weight:600; }
+.load-bg.open { display:flex; }
+.spin { width:44px; height:44px; border:4px solid rgba(255,255,255,0.3); border-top-color:white; border-radius:50%; animation:spin 0.8s linear infinite; }
+
+@keyframes spin { to { transform:rotate(360deg); } }
+@keyframes popIn { from{opacity:0;transform:scale(0.94)}to{opacity:1;transform:scale(1)} }
+
+/* HIDDEN RENDER */
+#capZone { position:absolute; left:-9999px; top:0; pointer-events:none; }
+
+@media print {
+  .form-panel,.search-area,.acts,.dl-row,.powered-strip,.summary-row,.no-print { display:none!important; }
+  body { background:white; }
+  .panel { box-shadow:none; }
+}
+</style>
+</head>
+<body>
+
+<!-- LOADING -->
+<div class="load-bg" id="loadBg">
+  <div class="spin"></div>
+  <span id="loadTxt">অপেক্ষা করুন...</span>
+</div>
+
+<!-- HEADER -->
+<div class="top-bar">
+  <h1>💚 ডোনেশন তালিকা ব্যবস্থাপনা</h1>
+  <div class="badge-date" id="todayTxt"></div>
+</div>
+
+<!-- ORG + SUBJECT INFO -->
+<div class="info-strip">
+  <div class="info-field">
+    <label>🏢 সংগঠনের নাম</label>
+    <input type="text" id="orgName" placeholder="যেমন: আল-আমিন ফাউন্ডেশন">
+  </div>
+  <div class="info-field">
+    <label>📋 লিস্টের বিষয়</label>
+    <input type="text" id="listSubject" placeholder="যেমন: রমজান ত্রাণ তহবিল ২০২৫">
+  </div>
+</div>
+<div class="powered-strip">
+  <span>Powered by</span>
+  <b>✦ SUNNAH STUDIO</b>
+</div>
+
+<div class="container">
+
+  <!-- SUMMARY -->
+  <div class="summary-row">
+    <div class="scard"><div class="scard-label">মোট ডোনার</div><div class="scard-value" id="s1">০</div></div>
+    <div class="scard gold"><div class="scard-label">মোট সংগ্রহ</div><div class="scard-value" id="s2">৳ ০</div></div>
+    <div class="scard blue"><div class="scard-label">সর্বোচ্চ ডোনেশন</div><div class="scard-value" id="s3">৳ ০</div></div>
+    <div class="scard red"><div class="scard-label">গড় ডোনেশন</div><div class="scard-value" id="s4">৳ ০</div></div>
+  </div>
+
+  <!-- FORM -->
+  <div class="panel form-panel">
+    <div class="panel-head"><h2>➕ নতুন ডোনার যোগ করুন</h2></div>
+    <div class="panel-body">
+      <div class="form-grid">
+        <div class="field"><label>পুরো নাম *</label><input type="text" id="iName" placeholder="যেমন: মোঃ রহিম উদ্দিন"></div>
+        <div class="field"><label>ঠিকানা</label><input type="text" id="iAddr" placeholder="গ্রাম/মহল্লা, উপজেলা"></div>
+        <div class="field"><label>তারিখ *</label><input type="date" id="iDate"></div>
+        <div class="field"><label>পরিমাণ (টাকা) *</label><input type="number" id="iAmt" placeholder="যেমন: ৫০০" min="1"></div>
+      </div>
+      <div class="form-foot">
+        <button class="btn btn-green" onclick="addDonor()">✓ তালিকায় যোগ করুন</button>
+        <span class="err" id="formErr">★ সব তারকা চিহ্নিত ঘর পূরণ করুন</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- TABLE -->
+  <div class="panel">
+    <div class="tbl-head">
+      <h2>📋 ডোনার তালিকা <span class="list-badge" id="lbadge">০ জন</span></h2>
+      <div class="search-area">
+        <input type="text" id="srch" placeholder="🔍 নাম বা ঠিকানা..." oninput="renderTable()">
+        <div class="dl-row">
+          <button class="btn btn-blue btn-sm"    onclick="dlImage('png')">🖼️ PNG ছবি</button>
+          <button class="btn btn-purple btn-sm"  onclick="dlImage('jpg')">🖼️ JPG ছবি</button>
+          <button class="btn btn-gold btn-sm"    onclick="dlPDF()">📄 PDF</button>
+          <button class="btn btn-outline btn-sm" onclick="dlCSV()">📊 CSV</button>
+          <button class="btn btn-outline btn-sm no-print" onclick="window.print()">🖨️ প্রিন্ট</button>
+          <button class="btn btn-red btn-sm no-print"    onclick="clearAll()">🗑️ সব মুছুন</button>
+        </div>
+      </div>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th onclick="sb('i')">#</th>
+            <th onclick="sb('name')">নাম ↕</th>
+            <th onclick="sb('address')">ঠিকানা ↕</th>
+            <th onclick="sb('date')">তারিখ ↕</th>
+            <th onclick="sb('amount')">পরিমাণ ↕</th>
+            <th class="no-print">একশন</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+        <tfoot id="tfoot"></tfoot>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<!-- EDIT MODAL -->
+<div class="modal-bg" id="editModal">
+  <div class="modal">
+    <h3>✏️ তথ্য সম্পাদনা</h3>
+    <div class="mgrid">
+      <div class="field" style="grid-column:1/-1"><label>পুরো নাম *</label><input type="text" id="eName"></div>
+      <div class="field" style="grid-column:1/-1"><label>ঠিকানা</label><input type="text" id="eAddr"></div>
+      <div class="field"><label>তারিখ *</label><input type="date" id="eDate"></div>
+      <div class="field"><label>পরিমাণ (টাকা) *</label><input type="number" id="eAmt" min="1"></div>
+    </div>
+    <div class="mfoot">
+      <button class="btn btn-outline btn-sm" onclick="closeModal()">বাতিল</button>
+      <button class="btn btn-green btn-sm" onclick="saveEdit()">✓ সংরক্ষণ</button>
+    </div>
+  </div>
+</div>
+
+<!-- HIDDEN RENDER ZONE -->
+<div id="capZone"></div>
+
+<script>
+// ═══ STATE ═══
+let donors = JSON.parse(localStorage.getItem('ss-donors') || '[]');
+let sKey='i', sAsc=true, editId=-1;
+
+// ═══ INIT ═══
+document.getElementById('todayTxt').textContent =
+  new Date().toLocaleDateString('bn-BD',{year:'numeric',month:'long',day:'numeric'});
+document.getElementById('iDate').valueAsDate = new Date();
+
+const orgEl  = document.getElementById('orgName');
+const subjEl = document.getElementById('listSubject');
+orgEl.value  = localStorage.getItem('ss-org')  || '';
+subjEl.value = localStorage.getItem('ss-subj') || '';
+orgEl.addEventListener('input',  ()=>localStorage.setItem('ss-org',  orgEl.value));
+subjEl.addEventListener('input', ()=>localStorage.setItem('ss-subj', subjEl.value));
+
+['iName','iAddr','iDate','iAmt'].forEach(id =>
+  document.getElementById(id).addEventListener('keydown', e=>{ if(e.key==='Enter') addDonor(); })
+);
+
+render(); summ();
+
+// ═══ ADD ═══
+function addDonor() {
+  const n=document.getElementById('iName').value.trim();
+  const a=document.getElementById('iAddr').value.trim();
+  const d=document.getElementById('iDate').value;
+  const m=parseFloat(document.getElementById('iAmt').value);
+  const err=document.getElementById('formErr');
+  if(!n||!d||!m||m<=0){err.style.display='inline';setTimeout(()=>err.style.display='none',2500);return;}
+  donors.push({id:Date.now(),name:n,address:a,date:d,amount:m});
+  sv(); render(); summ();
+  document.getElementById('iName').value='';
+  document.getElementById('iAddr').value='';
+  document.getElementById('iAmt').value='';
+  document.getElementById('iDate').valueAsDate=new Date();
+  document.getElementById('iName').focus();
+}
+
+// ═══ DELETE / CLEAR ═══
+function del(id){if(!confirm('এই ডোনারকে মুছবেন?'))return;donors=donors.filter(d=>d.id!==id);sv();render();summ();}
+function clearAll(){if(!donors.length)return;if(!confirm('সব মুছবেন?'))return;donors=[];sv();render();summ();}
+
+// ═══ EDIT ═══
+function openEdit(id){
+  editId=id;const d=donors.find(x=>x.id===id);if(!d)return;
+  document.getElementById('eName').value=d.name;
+  document.getElementById('eAddr').value=d.address;
+  document.getElementById('eDate').value=d.date;
+  document.getElementById('eAmt').value=d.amount;
+  document.getElementById('editModal').classList.add('open');
+}
+function closeModal(){document.getElementById('editModal').classList.remove('open');}
+document.getElementById('editModal').addEventListener('click',e=>{if(e.target.id==='editModal')closeModal();});
+function saveEdit(){
+  const n=document.getElementById('eName').value.trim();
+  const a=document.getElementById('eAddr').value.trim();
+  const d=document.getElementById('eDate').value;
+  const m=parseFloat(document.getElementById('eAmt').value);
+  if(!n||!d||!m)return alert('সব তথ্য পূরণ করুন');
+  const i=donors.findIndex(x=>x.id===editId);
+  if(i!==-1)donors[i]={...donors[i],name:n,address:a,date:d,amount:m};
+  sv();render();summ();closeModal();
+}
+
+// ═══ RENDER TABLE ═══
+function render(){
+  const q=document.getElementById('srch').value.toLowerCase();
+  let list=donors.filter(d=>d.name.toLowerCase().includes(q)||(d.address||'').toLowerCase().includes(q));
+  list.sort((a,b)=>{
+    let va,vb;
+    if(sKey==='name'){va=a.name;vb=b.name;}
+    else if(sKey==='address'){va=a.address||'';vb=b.address||'';}
+    else if(sKey==='date'){va=a.date;vb=b.date;}
+    else if(sKey==='amount'){va=a.amount;vb=b.amount;}
+    else{va=donors.indexOf(a);vb=donors.indexOf(b);}
+    return va<vb?(sAsc?-1:1):va>vb?(sAsc?1:-1):0;
+  });
+  document.getElementById('lbadge').textContent=list.length+' জন';
+  const tb=document.getElementById('tbody'),tf=document.getElementById('tfoot');
+  if(!list.length){
+    tb.innerHTML=`<tr class="empty-row"><td colspan="6">কোনো তথ্য নেই — উপরের ফর্ম থেকে ডোনার যোগ করুন।</td></tr>`;
+    tf.innerHTML='';return;
+  }
+  tb.innerHTML=list.map((d,i)=>{
+    const ds=d.date?new Date(d.date).toLocaleDateString('bn-BD',{day:'numeric',month:'short',year:'numeric'}):'—';
+    return `<tr>
+      <td class="cs">${i+1}</td>
+      <td class="cn">${esc(d.name)}</td>
+      <td class="ca">${esc(d.address||'—')}</td>
+      <td class="cd">${ds}</td>
+      <td class="cm">৳ ${d.amount.toLocaleString('bn-BD')}</td>
+      <td class="no-print"><div class="acts">
+        <button class="ib edit" onclick="openEdit(${d.id})" title="সম্পাদনা">✏️</button>
+        <button class="ib del"  onclick="del(${d.id})" title="মুছুন">🗑️</button>
+      </div></td>
+    </tr>`;
+  }).join('');
+  const tot=list.reduce((s,d)=>s+d.amount,0);
+  tf.innerHTML=`<tr><td colspan="4">সর্বমোট (${list.length} জন)</td><td class="cm">৳ ${tot.toLocaleString('bn-BD')}</td><td class="no-print"></td></tr>`;
+}
+
+function summ(){
+  const n=donors.length,tot=donors.reduce((s,d)=>s+d.amount,0);
+  const mx=n?Math.max(...donors.map(d=>d.amount)):0;
+  const avg=n?Math.round(tot/n):0;
+  document.getElementById('s1').textContent=bn(n);
+  document.getElementById('s2').textContent='৳ '+tot.toLocaleString('bn-BD');
+  document.getElementById('s3').textContent='৳ '+mx.toLocaleString('bn-BD');
+  document.getElementById('s4').textContent='৳ '+avg.toLocaleString('bn-BD');
+}
+function sb(k){sKey===k?sAsc=!sAsc:(sKey=k,sAsc=true);render();}
+
+// ═══════════════════════════════════════════════
+//  BUILD CAPTURE HTML
+//  — org name, list subject at top
+//  — "Powered by SUNNAH STUDIO" at bottom
+// ═══════════════════════════════════════════════
+function buildHTML(){
+  const org   = orgEl.value  || 'সংগঠনের নাম';
+  const subj  = subjEl.value || 'ডোনেশন তালিকা';
+  const tot   = donors.reduce((s,d)=>s+d.amount,0);
+  const mx    = donors.length?Math.max(...donors.map(d=>d.amount)):0;
+  const avg   = donors.length?Math.round(tot/donors.length):0;
+  const today = new Date().toLocaleDateString('bn-BD',{day:'numeric',month:'long',year:'numeric'});
+
+  const rows=donors.map((d,i)=>{
+    const ds=d.date?new Date(d.date).toLocaleDateString('bn-BD',{day:'numeric',month:'short',year:'numeric'}):'—';
+    const bg=i%2===0?'#ffffff':'#f8fbf9';
+    return `<tr>
+      <td style="padding:9px 12px;border-bottom:1px solid #edf2f5;background:${bg};color:#6b7c88;font-size:13px;">${i+1}</td>
+      <td style="padding:9px 12px;border-bottom:1px solid #edf2f5;background:${bg};font-weight:600;font-size:14px;">${esc(d.name)}</td>
+      <td style="padding:9px 12px;border-bottom:1px solid #edf2f5;background:${bg};color:#6b7c88;font-size:13px;">${esc(d.address||'—')}</td>
+      <td style="padding:9px 12px;border-bottom:1px solid #edf2f5;background:${bg};color:#6b7c88;font-size:13px;white-space:nowrap;">${ds}</td>
+      <td style="padding:9px 12px;border-bottom:1px solid #edf2f5;background:${bg};font-weight:700;color:#1a7a4a;font-size:14px;">৳ ${d.amount.toLocaleString('bn-BD')}</td>
+    </tr>`;
+  }).join('');
+
+  return `<div style="background:#ffffff;padding:32px 28px;min-width:720px;max-width:900px;font-family:'Hind Siliguri',sans-serif;">
+
+    <!-- ══ HEADER ══ -->
+    <div style="background:linear-gradient(135deg,#155e38,#1a7a4a);padding:20px 24px;border-radius:10px 10px 0 0;margin:-32px -28px 0 -28px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <div style="font-size:22px;font-weight:700;color:#ffffff;letter-spacing:0.3px;">${esc(org)}</div>
+          <div style="font-size:15px;color:rgba(255,255,255,0.8);margin-top:5px;font-weight:500;">${esc(subj)}</div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:12px;color:rgba(255,255,255,0.65);">মুদ্রণের তারিখ</div>
+          <div style="font-size:13px;color:#ffffff;font-weight:600;margin-top:2px;">${today}</div>
+          <div style="margin-top:6px;background:rgba(255,255,255,0.15);border-radius:999px;padding:3px 12px;font-size:12px;color:#fff;">মোট ডোনার: <b>${bn(donors.length)} জন</b></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ STATS ══ -->
+    <div style="display:flex;gap:0;margin:0 -28px;padding:13px 28px;background:#0f4d2f;flex-wrap:wrap;gap:24px;">
+      <div style="font-size:13px;color:rgba(255,255,255,0.65);">মোট সংগ্রহ: <b style="color:#e8c84a;font-size:17px;">৳ ${tot.toLocaleString('bn-BD')}</b></div>
+      <div style="font-size:13px;color:rgba(255,255,255,0.65);">সর্বোচ্চ: <b style="color:#7fe8a8;font-size:15px;">৳ ${mx.toLocaleString('bn-BD')}</b></div>
+      <div style="font-size:13px;color:rgba(255,255,255,0.65);">গড়: <b style="color:#7fe8a8;font-size:15px;">৳ ${avg.toLocaleString('bn-BD')}</b></div>
+    </div>
+
+    <!-- ══ TABLE ══ -->
+    <div style="margin:0 -28px;padding:0 0 0 0;">
+      <table style="width:100%;border-collapse:collapse;font-size:14px;font-family:'Hind Siliguri',sans-serif;">
+        <thead>
+          <tr style="background:#1a7a4a;color:white;">
+            <th style="padding:11px 12px;text-align:left;font-size:12px;font-weight:600;">#</th>
+            <th style="padding:11px 12px;text-align:left;font-size:12px;font-weight:600;">নাম</th>
+            <th style="padding:11px 12px;text-align:left;font-size:12px;font-weight:600;">ঠিকানা</th>
+            <th style="padding:11px 12px;text-align:left;font-size:12px;font-weight:600;">তারিখ</th>
+            <th style="padding:11px 12px;text-align:left;font-size:12px;font-weight:600;">পরিমাণ (৳)</th>
+          </tr>
+        </thead>
+        <tbody>${rows}</tbody>
+        <tfoot>
+          <tr style="background:#e8f5ee;border-top:2px solid #c3ddd0;">
+            <td colspan="4" style="padding:11px 12px;font-weight:700;color:#1a7a4a;">সর্বমোট (${bn(donors.length)} জন ডোনার)</td>
+            <td style="padding:11px 12px;font-weight:700;color:#1a7a4a;">৳ ${tot.toLocaleString('bn-BD')}</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+
+    <!-- ══ POWERED BY ══ -->
+    <div style="margin:0 -28px -32px -28px;background:#0a3d24;padding:12px 28px;border-radius:0 0 10px 10px;display:flex;align-items:center;justify-content:center;gap:8px;">
+      <span style="color:rgba(255,255,255,0.45);font-size:12px;letter-spacing:0.5px;">Powered by</span>
+      <span style="color:#e8c84a;font-size:14px;font-weight:700;letter-spacing:2px;">✦ SUNNAH STUDIO</span>
+    </div>
+
+  </div>`;
+}
+
+// ═══ GET CANVAS ═══
+async function getCanvas(){
+  if(typeof html2canvas==='undefined') throw new Error('html2canvas লাইব্রেরি লোড হয়নি। ইন্টারনেট চালু রাখুন।');
+  if(!donors.length) throw new Error('তালিকায় কোনো তথ্য নেই।');
+  const zone=document.getElementById('capZone');
+  zone.innerHTML=buildHTML();
+  await new Promise(r=>setTimeout(r,350));
+  const canvas=await html2canvas(zone.firstChild,{
+    scale:2.5, useCORS:true, backgroundColor:'#ffffff', logging:false, allowTaint:true
+  });
+  zone.innerHTML='';
+  return canvas;
+}
+
+// ═══ 🖼️ IMAGE DOWNLOAD ═══
+async function dlImage(fmt){
+  const label=fmt==='jpg'?'JPG ছবি':'PNG ছবি';
+  showLoad(label+' তৈরি হচ্ছে...');
+  try{
+    const c=await getCanvas();
+    const a=document.createElement('a');
+    const org=orgEl.value||'donation';
+    a.download=org+'-তালিকা.'+(fmt==='jpg'?'jpg':'png');
+    a.href=fmt==='jpg'?c.toDataURL('image/jpeg',0.95):c.toDataURL('image/png');
+    a.click();
+  }catch(e){alert(e.message);}
+  finally{hideLoad();}
+}
+
+// ═══ 📄 PDF DOWNLOAD ═══
+async function dlPDF(){
+  if(typeof window.jspdf==='undefined') return alert('jsPDF লাইব্রেরি লোড হয়নি। ইন্টারনেট চালু রাখুন।');
+  showLoad('PDF তৈরি হচ্ছে...');
+  try{
+    const c=await getCanvas();
+    const {jsPDF}=window.jspdf;
+    const iW=c.width, iH=c.height;
+    const mmW=210;
+    const mmH=Math.round(iH*mmW/iW);
+    const pdf=new jsPDF({orientation:'portrait',unit:'mm',format:mmH>297?[mmW,mmH]:'a4'});
+    const pw=pdf.internal.pageSize.getWidth();
+    const ph=pdf.internal.pageSize.getHeight();
+    const img=c.toDataURL('image/png');
+
+    if(mmH>ph){
+      let yPos=0, remaining=mmH;
+      while(remaining>0){
+        const sliceH=Math.min(ph,remaining);
+        const sy=Math.round(yPos/mmH*iH);
+        const sh=Math.round(sliceH/mmH*iH);
+        const sc=document.createElement('canvas');
+        sc.width=iW; sc.height=sh;
+        sc.getContext('2d').drawImage(c,0,sy,iW,sh,0,0,iW,sh);
+        if(yPos>0) pdf.addPage();
+        pdf.addImage(sc.toDataURL('image/png'),'PNG',0,0,pw,sliceH);
+        yPos+=sliceH; remaining-=sliceH;
+      }
+    } else {
+      pdf.addImage(img,'PNG',0,0,pw,mmH);
+    }
+    const org=orgEl.value||'donation';
+    pdf.save(org+'-তালিকা.pdf');
+  }catch(e){alert(e.message);}
+  finally{hideLoad();}
+}
+
+// ═══ CSV ═══
+function dlCSV(){
+  if(!donors.length) return alert('তালিকায় কোনো তথ্য নেই।');
+  const org=orgEl.value||'সংগঠন';
+  const subj=subjEl.value||'ডোনেশন তালিকা';
+  let csv='\uFEFF"'+org+' — '+subj+'"\n';
+  csv+='"ক্রমিক","নাম","ঠিকানা","তারিখ","পরিমাণ (টাকা)"\n';
+  donors.forEach((d,i)=>{
+    const ds=d.date?new Date(d.date).toLocaleDateString('bn-BD'):'';
+    csv+=`"${i+1}","${d.name}","${d.address||''}","${ds}","${d.amount}"\n`;
+  });
+  csv+=`"","","","মোট:","${donors.reduce((s,d)=>s+d.amount,0)}"\n`;
+  csv+='"\nPowered by SUNNAH STUDIO"\n';
+  const a=document.createElement('a');
+  a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);
+  a.download='donation-list.csv'; a.click();
+}
+
+// ═══ UTILS ═══
+function showLoad(t){document.getElementById('loadTxt').textContent=t;document.getElementById('loadBg').classList.add('open');}
+function hideLoad(){document.getElementById('loadBg').classList.remove('open');}
+function sv(){localStorage.setItem('ss-donors',JSON.stringify(donors));}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function bn(n){return String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);}
+</script>
+</body>
+</html>
